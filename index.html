@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestão Avícola - Granja Eficiente</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f4f7f6;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: #2e7d32;
+            color: white;
+            text-align: center;
+            padding: 1.5rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 20px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .card h2 {
+            color: #2e7d32;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 5px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        input, select, button {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        button {
+            background-color: #2e7d32;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background-color: #1b5e20;
+        }
+
+        .resultado {
+            margin-top: 15px;
+            padding: 10px;
+            background-color: #e8f5e9;
+            border-left: 4px solid #2e7d32;
+            display: none;
+        }
+
+        ul {
+            list-style-type: square;
+            padding-left: 20px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 15px;
+            margin-top: 30px;
+            background-color: #333;
+            color: white;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🐔 Sistema de Apoio ao Avicultor</h1>
+        <p>Ferramentas práticas para a gestão da sua granja</p>
+    </header>
+
+    <div class="container">
+        
+        <div class="card">
+            <h2>🌾 Estimar Consumo de Ração</h2>
+            <form id="form-racao">
+                <div class="form-group">
+                    <label for="qtd-aves">Quantidade de Aves:</label>
+                    <input type="number" id="qtd-aves" placeholder="Ex: 5000" required>
+                </div>
+                <div class="form-group">
+                    <label for="fase-ave">Fase de Criação:</label>
+                    <select id="fase-ave">
+                        <option value="0.03">Inicial (1 a 14 dias)</option>
+                        <option value="0.09">Crescimento (15 a 28 dias)</option>
+                        <option value="0.16">Final (29 a 42+ dias)</option>
+                    </select>
+                </div>
+                <button type="button" onclick="calcularRacao()">Calcular Consumo Diário</button>
+            </form>
+            <div id="res-racao" class="resultado"></div>
+        </div>
+
+        <div class="card">
+            <h2>📐 Capacidade do Galpão</h2>
+            <form id="form-espaco">
+                <div class="form-group">
+                    <label for="area-galpao">Área Total do Galpão (m²):</label>
+                    <input type="number" id="area-galpao" placeholder="Ex: 1200" required>
+                </div>
+                <div class="form-group">
+                    <label for="clima">Sistema de Climatização:</label>
+                    <select id="clima">
+                        <option value="12">Convencional (10-12 aves/m²)</option>
+                        <option value="16">Climatizado / Sombreado (14-16 aves/m²)</option>
+                        <option value="18">High-tech / Pressure (17-18 aves/m²)</option>
+                    </select>
+                </div>
+                <button type="button" onclick="calcularDensidade()">Calcular Lotação Máxima</button>
+            </form>
+            <div id="res-espaco" class="resultado"></div>
+        </div>
+
+        <div class="card">
+            <h2>📋 Boas Práticas e Manejo</h2>
+            <ul>
+                <td><strong>Temperatura:</strong> Manter entre 32°C na 1ª semana e reduzir até ~20°C na fase final.</td>
+                <td><strong>Qualidade da Água:</strong> Limpeza constante dos nipples e controle de pH.</td>
+                <td><strong>Cama do Galpão:</strong> Revolver diariamente para evitar umidade e calos de pata.</td>
+                <td><strong>Biosseguridade:</strong> Uso obrigatório de rodilúvio e pedilúvio nas entradas.</td>
+            </ul>
+        </div>
+
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Painel Avícola - Soluções para o Campo</p>
+    </footer>
+
+    <script>
+        function calcularRacao() {
+            const aves = parseFloat(document.getElementById('qtd-aves').value);
+            const consumoPorAve = parseFloat(document.getElementById('fase-ave').value);
+            const resultadoDiv = document.getElementById('res-racao');
+
+            if (isNaN(aves) || aves <= 0) {
+                resultadoDiv.style.display = 'block';
+                resultadoDiv.innerHTML = '<strong style="color:red;">Por favor, insira um número válido de aves.</strong>';
+                return;
+            }
+
+            const consumoTotalKg = (aves * consumoPorAve).toFixed(1);
+            const sacosRacao = Math.ceil(consumoTotalKg / 40); // Considerando sacos de 40kg
+
+            resultadoDiv.style.display = 'block';
+            resultadoDiv.innerHTML = `
+                <strong>Estimativa Diária:</strong><br>
+                • Consumo aproximado: <strong>${consumoTotalKg} kg</strong> de ração/dia.<br>
+                • Equivalente a <strong>~${sacosRacao} sacos</strong> (40kg).
+            `;
+        }
+
+        function calcularDensidade() {
+            const area = parseFloat(document.getElementById('area-galpao').value);
+            const densidade = parseFloat(document.getElementById('clima').value);
+            const resultadoDiv = document.getElementById('res-espaco');
+
+            if (isNaN(area) || area <= 0) {
+                resultadoDiv.style.display = 'block';
+                resultadoDiv.innerHTML = '<strong style="color:red;">Por favor, insira uma área válida.</strong>';
+                return;
+            }
+
+            const totalAves = Math.floor(area * densidade);
+
+            resultadoDiv.style.display = 'block';
+            resultadoDiv.innerHTML = `
+                <strong>Capacidade Recomendada:</strong><br>
+                • Capacidade máxima: <strong>${totalAves.toLocaleString('pt-BR')} aves</strong>.<br>
+                • Baseado na densidade de <strong>${densidade} aves/m²</strong>.
+            `;
+        }
+    </script>
+
+</body>
+</html>
